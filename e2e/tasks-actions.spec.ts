@@ -24,19 +24,6 @@ test.describe("Hämta ny uppgift (POST /tasks/getNext)", () => {
     await expect(uppgiftINavigering(page, "RTF Manuell")).toBeVisible();
   });
 
-  test("visar felmeddelande när backend svarar med fel", async ({ page }) => {
-    await mockBffApis(page, []);
-    await page.route("**/tasks/getNext", async (route) => {
-      await route.fulfill({ status: 500 });
-    });
-    await gotoPortal(page);
-
-    await page.getByRole("button", { name: "Hämta ny uppgift" }).click();
-    await expect(
-      page.getByText("Kunde inte hämta ny uppgift", { exact: false }),
-    ).toBeVisible();
-  });
-
   // PORT-FR-02.7: the message sits above the menu buttons, where it is seen.
   test("visar felmeddelandet ovanför knapparna när det inte finns någon uppgift", async ({
     page,
@@ -75,6 +62,19 @@ test.describe("Hämta ny uppgift (POST /tasks/getNext)", () => {
     expect(meddelandeBox!.y + meddelandeBox!.height).toBeLessThanOrEqual(
       knappBox!.y,
     );
+
+    test("visar felmeddelande när backend svarar med fel", async ({ page }) => {
+      await mockBffApis(page, []);
+      await page.route("**/tasks/getNext", async (route) => {
+        await route.fulfill({ status: 500 });
+      });
+      await gotoPortal(page);
+
+      await page.getByRole("button", { name: "Hämta ny uppgift" }).click();
+      await expect(
+        page.getByText("Kunde inte hämta ny uppgift", { exact: false }),
+      ).toBeVisible();
+    });
   });
 });
 
