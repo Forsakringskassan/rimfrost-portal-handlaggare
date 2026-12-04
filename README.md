@@ -225,8 +225,12 @@ Mount a `runtime-config.js` file at `/usr/local/apache2/htdocs/runtime-config.js
 ```js
 window.__PORTAL_HANDLAGGARE_ENV__ = {
   RUNTIME_BFF_URL: "https://your-bff.internal.example.com",
+  // Optional: how long search and "Hämta ny uppgift" wait for the BFF (default 15000 ms)
+  RUNTIME_BFF_TIMEOUT_MS: "15000",
 };
 ```
+
+Locally the same limit can be set with `VITE_BFF_TIMEOUT_MS` in `.env.development`.
 
 In OpenShift this is done via a ConfigMap mounted with `subPath`. See [ENV_SETUP.md](ENV_SETUP.md).
 
