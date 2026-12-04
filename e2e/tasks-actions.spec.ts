@@ -62,19 +62,19 @@ test.describe("Hämta ny uppgift (POST /tasks/getNext)", () => {
     expect(meddelandeBox!.y + meddelandeBox!.height).toBeLessThanOrEqual(
       knappBox!.y,
     );
+  });
 
-    test("visar felmeddelande när backend svarar med fel", async ({ page }) => {
-      await mockBffApis(page, []);
-      await page.route("**/tasks/getNext", async (route) => {
-        await route.fulfill({ status: 500 });
-      });
-      await gotoPortal(page);
-
-      await page.getByRole("button", { name: "Hämta ny uppgift" }).click();
-      await expect(
-        page.getByText("Kunde inte hämta ny uppgift", { exact: false }),
-      ).toBeVisible();
+  test("visar felmeddelande när backend svarar med fel", async ({ page }) => {
+    await mockBffApis(page, []);
+    await page.route("**/tasks/getNext", async (route) => {
+      await route.fulfill({ status: 500 });
     });
+    await gotoPortal(page);
+
+    await page.getByRole("button", { name: "Hämta ny uppgift" }).click();
+    await expect(
+      page.getByText("Kunde inte hämta ny uppgift", { exact: false }),
+    ).toBeVisible();
   });
 });
 
