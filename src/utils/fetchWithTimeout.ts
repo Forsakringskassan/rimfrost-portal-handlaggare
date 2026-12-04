@@ -12,16 +12,19 @@ export class TimeoutError extends Error {
 export const TIMEOUT_MESSAGE = "Det tog för lång tid att få svar. Försök igen.";
 
 /**
- * fetch that gives up after `timeoutMs` (default `env.bffTimeoutMs`) and then
- * throws {@link TimeoutError}. A caller's own `signal` still works: aborting
- * it rejects with the usual AbortError, so callers can tell "replaced by a
- * newer request" apart from "the BFF is hanging".
+ * fetch + `read` (e.g. `response.json()`) that gives up after `timeoutMs`
+ * (default `env.bffTimeoutMs`) and then throws {@link TimeoutError}. The limit
+ * covers reading the body too, so a BFF that sends headers and then stalls
+ * can't hang the caller. A caller's own `signal` still works: aborting it
+ * rejects with the usual AbortError, so callers can tell "replaced by a newer
+ * request" apart from "the BFF is hanging".
  */
-export async function fetchWithTimeout(
+export async function fetchWithTimeout<T>(
   url: string,
-  init: RequestInit = {},
+  init: RequestInit,
+  read: (response: Response) => Promise<T>,
   timeoutMs: number = env.bffTimeoutMs,
-): Promise<Response> {
+): Promise<T> {
   const controller = new AbortController();
   let timedOut = false;
   const timer = setTimeout(() => {
@@ -30,7 +33,7 @@ export async function fetchWithTimeout(
   }, timeoutMs);
 
   const callerSignal = init.signal;
-  const forwardAbort = () => controller.abort(callerSignal?.reason);
+  const forwardAbort = (): void => controller.abort(callerSignal?.reason);
   if (callerSignal?.aborted) {
     forwardAbort();
   } else {
@@ -38,7 +41,8 @@ export async function fetchWithTimeout(
   }
 
   try {
-    return await fetch(url, { ...init, signal: controller.signal });
+    const response = await fetch(url, { ...init, signal: controller.signal });
+    return await read(response);
   } catch (err) {
     if (timedOut) {
       throw new TimeoutError(timeoutMs);

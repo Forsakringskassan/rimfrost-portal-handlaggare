@@ -16,21 +16,24 @@ export async function searchUppgifter(
   const handlaggareStore = useHandlaggareStore();
   const token = handlaggareStore.bearerToken;
 
-  const response = await fetchWithTimeout(`${env.bffUrl}/tasks/search`, {
-    method: "POST",
-    headers: {
-      "Content-Type": "application/json",
-      ...(token ? { Authorization: `Bearer ${token}` } : {}),
+  const data = await fetchWithTimeout(
+    `${env.bffUrl}/tasks/search`,
+    {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        ...(token ? { Authorization: `Bearer ${token}` } : {}),
+      },
+      body: JSON.stringify({ personnummer }),
+      signal,
     },
-    body: JSON.stringify({ personnummer }),
-    signal,
-  });
-
-  if (!response.ok) {
-    throw new Error(`HTTP error! status: ${response.status}`);
-  }
-
-  const data = await response.json();
+    async (response) => {
+      if (!response.ok) {
+        throw new Error(`HTTP error! status: ${response.status}`);
+      }
+      return response.json();
+    },
+  );
   return Array.isArray(data.operativa_uppgifter)
     ? data.operativa_uppgifter
     : [];

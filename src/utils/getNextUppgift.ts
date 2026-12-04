@@ -18,23 +18,26 @@ export async function getNextUppgift(): Promise<void> {
   const token = handlaggareStore.bearerToken;
 
   // Throws TimeoutError when the BFF doesn't answer in time (PORT-NFR-01.2).
-  const response = await fetchWithTimeout(`${bffUrl}/tasks/getNext`, {
-    method: "POST",
-    headers: {
-      "Content-Type": "application/json",
-      ...(token ? { Authorization: `Bearer ${token}` } : {}),
+  const data = await fetchWithTimeout(
+    `${bffUrl}/tasks/getNext`,
+    {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        ...(token ? { Authorization: `Bearer ${token}` } : {}),
+      },
+      body: JSON.stringify({
+        typId: handlaggarId.typId,
+        varde: handlaggarId.varde,
+      }),
     },
-    body: JSON.stringify({
-      typId: handlaggarId.typId,
-      varde: handlaggarId.varde,
-    }),
-  });
-
-  if (!response.ok) {
-    throw new Error(`HTTP error! status: ${response.status}`);
-  }
-
-  const data = await response.json();
+    async (response) => {
+      if (!response.ok) {
+        throw new Error(`HTTP error! status: ${response.status}`);
+      }
+      return response.json();
+    },
+  );
   const store = useProductStore();
   const uppgiftLista = store.uppgiftLista;
 

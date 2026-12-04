@@ -48,11 +48,26 @@ test.describe("Hämta ny uppgift (POST /tasks/getNext)", () => {
     await mockHangingBff(page, "**/tasks/getNext");
     await gotoPortal(page);
 
+    let getNextAnrop = 0;
+    page.on("request", (request) => {
+      if (
+        request.method() === "POST" &&
+        request.url().endsWith("/tasks/getNext")
+      ) {
+        getNextAnrop++;
+      }
+    });
+
     const knapp = page.getByRole("button", { name: "Hämta ny uppgift" });
     await knapp.click();
+    // getNext assigns a task, so a second click while one is pending must not
+    // send another request. dispatchEvent skips Playwright's wait for the
+    // button to be ready, so the click really lands while the first is pending.
+    await knapp.dispatchEvent("click");
     await expect(
       page.getByText("Det tog för lång tid att få svar. Försök igen."),
     ).toBeVisible({ timeout: 5000 });
+    expect(getNextAnrop).toBe(1);
 
     // The button works again: a new click reaches the BFF.
     await mockGetNextUppgift(page, mockUppgift);

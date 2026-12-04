@@ -25,6 +25,9 @@ const router = useRouter();
 const handlaggareStore = useHandlaggareStore();
 const viewStore = useViewStore();
 const getNextUppgiftFel = ref<string | null>(null);
+// getNext assigns a task in OUL, so a second click while one is pending could
+// assign two (PORT-NFR-01.2).
+const hamtarUppgift = ref(false);
 const isLoginOpen = ref(false);
 const toast = useToast();
 
@@ -108,14 +111,37 @@ function handleLogout() {
 }
 
 async function handleGetNextUppgift() {
+  if (hamtarUppgift.value) {
+    return;
+  }
+  hamtarUppgift.value = true;
   getNextUppgiftFel.value = null;
   try {
     await getNextUppgift();
   } catch (err) {
-    getNextUppgiftFel.value =
-      err instanceof TimeoutError
-        ? TIMEOUT_MESSAGE
-        : "Kunde inte hämta ny uppgift. Försök igen senare.";
+    console.error(err);
+    if (err instanceof TimeoutError) {
+      getNextUppgiftFel.value = TIMEOUT_MESSAGE;
+      // The BFF may still have assigned a task after the portal gave up, so
+      // reload the list to show it instead of it silently missing.
+      void laddaOmTilldeladeUppgifter();
+    } else {
+      getNextUppgiftFel.value =
+        "Kunde inte hämta ny uppgift. Försök igen senare.";
+    }
+  } finally {
+    hamtarUppgift.value = false;
+  }
+}
+
+async function laddaOmTilldeladeUppgifter() {
+  const handlaggare = handlaggareStore.selectedHandlaggare;
+  if (!handlaggare) {
+    return;
+  }
+  try {
+    await getTilldeladeUppgifter(handlaggare.handlaggarId);
+  } catch (err) {
     console.error(err);
   }
 }

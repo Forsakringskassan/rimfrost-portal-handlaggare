@@ -168,7 +168,9 @@ mikrofrontend (processvyn) tillsammans med uppgiftens, så att handläggaren ser
 - **PORT-NFR-01.2** Sökningen och "Hämta ny uppgift" ska avbryta anropet till BFF:en om inget svar
   kommit inom en tidsgräns (standard 15 s, konfigurerbar med `RUNTIME_BFF_TIMEOUT_MS` /
   `VITE_BFF_TIMEOUT_MS`). Då visas "Det tog för lång tid att få svar. Försök igen." och knappen
-  går att använda igen.
+  går att använda igen. "Hämta ny uppgift" kan inte klickas medan ett anrop pågår, eftersom varje
+  anrop tilldelar en uppgift. Efter en tidsgräns laddas den egna listan om, så att en uppgift som
+  BFF:en hann tilldela ändå syns.
 
 ### PORT-NFR-02 — Integrerbarhet
 

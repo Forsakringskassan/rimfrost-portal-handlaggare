@@ -108,10 +108,11 @@ Ingen. Applikationen har ingen meddelandeintegration.
 
 ## Konfiguration
 
-| Egenskap                                                | Beskrivning                     | Standardvärde          |
-| ------------------------------------------------------- | ------------------------------- | ---------------------- |
-| `VITE_BFF_URL`                                          | BFF-url vid lokal utveckling    | Relativ sökväg (proxy) |
-| `RUNTIME_BFF_URL` (`window.__PORTAL_HANDLAGGARE_ENV__`) | BFF-url vid körning i container | —                      |
+| Egenskap                                                                               | Beskrivning                                                                   | Standardvärde          |
+| -------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------- | ---------------------- |
+| `VITE_BFF_URL`                                                                         | BFF-url vid lokal utveckling                                                  | Relativ sökväg (proxy) |
+| `RUNTIME_BFF_URL` (`window.__PORTAL_HANDLAGGARE_ENV__`)                                | BFF-url vid körning i container                                               | —                      |
+| `VITE_BFF_TIMEOUT_MS` / `RUNTIME_BFF_TIMEOUT_MS` (`window.__PORTAL_HANDLAGGARE_ENV__`) | Tidsgräns i ms för sökning och Hämta ny uppgift (PORT-NFR-01.2), högst 120000 | 15000                  |
 
 ## Liveness
 
