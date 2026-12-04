@@ -15,6 +15,7 @@ import UppgiftLista from "./components/UppgiftLista.vue";
 import { useHandlaggareStore } from "./stores/handlaggareStore";
 import { useProductStore } from "./stores/uppgiftListaStore";
 import { useViewStore } from "./stores/viewStore";
+import { TIMEOUT_MESSAGE, TimeoutError } from "./utils/fetchWithTimeout";
 import { getNextUppgift } from "./utils/getNextUppgift";
 import { getTilldeladeUppgifter } from "./utils/getTilldeladeUppgifter";
 import { useToast } from "./utils/useToast";
@@ -112,7 +113,9 @@ async function handleGetNextUppgift() {
     await getNextUppgift();
   } catch (err) {
     getNextUppgiftFel.value =
-      "Kunde inte hämta ny uppgift. Försök igen senare.";
+      err instanceof TimeoutError
+        ? TIMEOUT_MESSAGE
+        : "Kunde inte hämta ny uppgift. Försök igen senare.";
     console.error(err);
   }
 }

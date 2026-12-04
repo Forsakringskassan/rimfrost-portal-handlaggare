@@ -9,6 +9,8 @@ interface ImportMetaEnv {
   readonly VITE_EXAMPLE_APP_URL: string;
   readonly VITE_MOCK_HANDLAGGARE_ID: string;
   readonly VITE_USE_API: string;
+  readonly VITE_BFF_URL: string;
+  readonly VITE_BFF_TIMEOUT_MS?: string;
 }
 
 interface ImportMeta {

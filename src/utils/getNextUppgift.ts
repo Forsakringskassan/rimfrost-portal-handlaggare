@@ -3,6 +3,7 @@ import { router } from "../router/index.js";
 import { useHandlaggareStore } from "../stores/handlaggareStore.js";
 import { useProductStore } from "../stores/uppgiftListaStore.js";
 import type { OperativUppgiftItem } from "../types.js";
+import { fetchWithTimeout } from "./fetchWithTimeout.js";
 
 export async function getNextUppgift(): Promise<void> {
   const handlaggareStore = useHandlaggareStore();
@@ -16,7 +17,8 @@ export async function getNextUppgift(): Promise<void> {
 
   const token = handlaggareStore.bearerToken;
 
-  const response = await fetch(`${bffUrl}/tasks/getNext`, {
+  // Throws TimeoutError when the BFF doesn't answer in time (PORT-NFR-01.2).
+  const response = await fetchWithTimeout(`${bffUrl}/tasks/getNext`, {
     method: "POST",
     headers: {
       "Content-Type": "application/json",

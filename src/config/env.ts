@@ -12,6 +12,17 @@ const runtimeEnv = (window as any).__PORTAL_HANDLAGGARE_ENV__ ?? {};
  * host, sharing one window with any remotes it loads, so a shared global
  * would let this app's config leak into — or be clobbered by — theirs.
  */
+const DEFAULT_BFF_TIMEOUT_MS = 15_000;
+
+function parseTimeoutMs(value: unknown): number {
+  const ms = Number(value);
+  return Number.isFinite(ms) && ms > 0 ? ms : DEFAULT_BFF_TIMEOUT_MS;
+}
+
 export const env = {
   bffUrl: runtimeEnv.RUNTIME_BFF_URL || import.meta.env.VITE_BFF_URL || "",
+  /** How long search and "Hämta ny uppgift" wait for the BFF (PORT-NFR-01.2). */
+  bffTimeoutMs: parseTimeoutMs(
+    runtimeEnv.RUNTIME_BFF_TIMEOUT_MS || import.meta.env.VITE_BFF_TIMEOUT_MS,
+  ),
 };
