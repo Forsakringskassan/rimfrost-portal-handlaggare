@@ -5,7 +5,7 @@ const DEFAULT_BFF_TIMEOUT_MS = 15_000;
 // Upper bound well below setTimeout's 2^31-1 ms limit, which would fire immediately.
 const MAX_BFF_TIMEOUT_MS = 120_000;
 
-function parseTimeoutMs(value: unknown): number {
+export function parseTimeoutMs(value: unknown): number {
   if (value === undefined || value === "") {
     return DEFAULT_BFF_TIMEOUT_MS;
   }
@@ -16,7 +16,13 @@ function parseTimeoutMs(value: unknown): number {
     );
     return DEFAULT_BFF_TIMEOUT_MS;
   }
-  return Math.min(ms, MAX_BFF_TIMEOUT_MS);
+  if (ms > MAX_BFF_TIMEOUT_MS) {
+    console.warn(
+      `BFF timeout capped to ${MAX_BFF_TIMEOUT_MS} ms (requested ${ms} ms)`,
+    );
+    return MAX_BFF_TIMEOUT_MS;
+  }
+  return ms;
 }
 
 /**

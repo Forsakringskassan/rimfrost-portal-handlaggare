@@ -100,6 +100,9 @@ test.describe("Hämta ny uppgift (POST /tasks/getNext)", () => {
 
     const knapp = page.getByRole("button", { name: "Hämta ny uppgift" });
     await knapp.click();
+    // While pending, FKUI's FButton disables the button and shows a spinner,
+    // so the handläggare sees that the click was taken.
+    await expect(knapp).toBeDisabled();
     // getNext assigns a task, so a second click while one is pending must not
     // send another request. dispatchEvent skips Playwright's wait for the
     // button to be ready, so the click really lands while the first is pending.
@@ -108,6 +111,7 @@ test.describe("Hämta ny uppgift (POST /tasks/getNext)", () => {
       page.getByText("Det tog för lång tid att få svar. Försök igen."),
     ).toBeVisible({ timeout: 5000 });
     expect(getNextAnrop).toBe(1);
+    await expect(knapp).toBeEnabled();
 
     // The button works again: a new click reaches the BFF.
     await mockGetNextUppgift(page, mockUppgift);
