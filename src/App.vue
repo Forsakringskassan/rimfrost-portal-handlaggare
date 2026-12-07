@@ -219,14 +219,15 @@ async function laddaOmTilldeladeUppgifter() {
           </div>
 
           <div class="nav-footer">
+            <!-- Above the buttons, where it is seen (PORT-FR-02.7). -->
+            <p v-if="getNextUppgiftFel" class="error-message" role="alert">
+              {{ getNextUppgiftFel }}
+            </p>
             <FButton @click="handleGetNextUppgift">Hämta ny uppgift</FButton>
             <FButton variant="secondary" @click="goToSokUppgift"
               >Sök uppgift</FButton
             >
             <FButton variant="secondary" @click="goToTeamvy">Teamvy</FButton>
-            <p v-if="getNextUppgiftFel" class="error-message">
-              {{ getNextUppgiftFel }}
-            </p>
           </div>
         </div>
       </template>
