@@ -196,6 +196,26 @@ export async function mockGetNextUppgift(
   });
 }
 
+/**
+ * Shortens the portal's BFF time limit (PORT-NFR-01.2) via the runtime config,
+ * so timeout tests don't have to wait the default 15 s.
+ */
+export async function setBffTimeout(page: Page, timeoutMs: number) {
+  await page.route("**/runtime-config.js", async (route) => {
+    await route.fulfill({
+      contentType: "application/javascript",
+      body: `window.__PORTAL_HANDLAGGARE_ENV__ = { RUNTIME_BFF_TIMEOUT_MS: "${timeoutMs}" };`,
+    });
+  });
+}
+
+/** Makes a BFF endpoint never answer, like a hanging cluster. */
+export async function mockHangingBff(page: Page, urlPattern: string) {
+  await page.route(urlPattern, () => {
+    // Never fulfilled: the request stays pending until the portal gives up.
+  });
+}
+
 /** Mocks POST /tasks/\{id\}/unassign, triggered by "Lämna tillbaka uppgift". */
 export async function mockUnassignUppgift(page: Page, status = 204) {
   await page.route("**/tasks/*/unassign", async (route) => {

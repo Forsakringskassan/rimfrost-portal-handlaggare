@@ -2,6 +2,7 @@ import { flushPromises, mount } from "@vue/test-utils";
 import { createPinia, setActivePinia } from "pinia";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { OperativUppgiftItem } from "../../types";
+import { TimeoutError } from "../../utils/fetchWithTimeout";
 import {
   NotTeamMemberError,
   UppgiftNotFoundError,
@@ -266,6 +267,27 @@ describe("SokUppgift", () => {
 
       expect(wrapper.text()).toContain("Kunde inte söka efter uppgifter");
       expect(wrapper.text()).not.toContain("Inga uppgifter hittades");
+    });
+
+    it("shows the timeout message and lets Sök retry when the BFF doesn't answer in time", async () => {
+      searchMock.mockRejectedValueOnce(new TimeoutError(15_000));
+      const wrapper = mountView();
+      await type(wrapper, "199001019999");
+      await vi.advanceTimersByTimeAsync(300);
+      await flushPromises();
+
+      expect(wrapper.text()).toContain(
+        "Det tog för lång tid att få svar. Försök igen.",
+      );
+      expect(wrapper.text()).not.toContain("Kunde inte söka efter uppgifter");
+
+      searchMock.mockResolvedValueOnce([]);
+      await wrapper.find("form").trigger("submit");
+      await flushPromises();
+
+      expect(searchMock).toHaveBeenCalledTimes(2);
+      expect(wrapper.text()).not.toContain("Det tog för lång tid");
+      expect(wrapper.text()).toContain("Inga uppgifter hittades");
     });
 
     it("lets Sök retry the same personnummer after a failure", async () => {

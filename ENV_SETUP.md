@@ -56,9 +56,10 @@ volumes:
 
 ## Available variables
 
-| Variable | Dev (`.env`)   | Container (`runtime-config.js`) | Description         |
-| -------- | -------------- | ------------------------------- | ------------------- |
-| BFF URL  | `VITE_BFF_URL` | `RUNTIME_BFF_URL`               | Portal BFF base URL |
+| Variable    | Dev (`.env`)          | Container (`runtime-config.js`) | Description                                                                              |
+| ----------- | --------------------- | ------------------------------- | ---------------------------------------------------------------------------------------- |
+| BFF URL     | `VITE_BFF_URL`        | `RUNTIME_BFF_URL`               | Portal BFF base URL                                                                      |
+| BFF timeout | `VITE_BFF_TIMEOUT_MS` | `RUNTIME_BFF_TIMEOUT_MS`        | Optional. How long search and "Hämta ny uppgift" wait for the BFF, in ms (default 15000) |
 
 ## Reading config in code
 

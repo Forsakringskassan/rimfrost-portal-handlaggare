@@ -4,11 +4,13 @@ import {
   mockBffApis,
   mockGetNextUppgift,
   mockHandlaggare,
+  mockHangingBff,
   mockReassignUppgift,
   mockSearchUppgifter,
   mockTeamUppgifter,
   mockUnassignUppgift,
   mockUppgift,
+  setBffTimeout,
   test,
   uppgiftINavigering,
 } from "./fixtures";
@@ -75,6 +77,46 @@ test.describe("Hämta ny uppgift (POST /tasks/getNext)", () => {
     await expect(
       page.getByText("Kunde inte hämta ny uppgift", { exact: false }),
     ).toBeVisible();
+  });
+
+  // PORT-NFR-01.2: a hanging BFF must not leave the button waiting forever.
+  test("ger upp och visar meddelande när backend inte svarar", async ({
+    page,
+  }) => {
+    await setBffTimeout(page, 1000);
+    await mockBffApis(page, []);
+    await mockHangingBff(page, "**/tasks/getNext");
+    await gotoPortal(page);
+
+    let getNextAnrop = 0;
+    page.on("request", (request) => {
+      if (
+        request.method() === "POST" &&
+        request.url().endsWith("/tasks/getNext")
+      ) {
+        getNextAnrop++;
+      }
+    });
+
+    const knapp = page.getByRole("button", { name: "Hämta ny uppgift" });
+    await knapp.click();
+    // While pending, FKUI's FButton disables the button and shows a spinner,
+    // so the handläggare sees that the click was taken.
+    await expect(knapp).toBeDisabled();
+    // getNext assigns a task, so a second click while one is pending must not
+    // send another request. dispatchEvent skips Playwright's wait for the
+    // button to be ready, so the click really lands while the first is pending.
+    await knapp.dispatchEvent("click");
+    await expect(
+      page.getByText("Det tog för lång tid att få svar. Försök igen."),
+    ).toBeVisible({ timeout: 5000 });
+    expect(getNextAnrop).toBe(1);
+    await expect(knapp).toBeEnabled();
+
+    // The button works again: a new click reaches the BFF.
+    await mockGetNextUppgift(page, mockUppgift);
+    await knapp.click();
+    await expect(page).toHaveURL(/\/items\/uppg-001/);
   });
 });
 
@@ -351,6 +393,30 @@ test.describe("Sök uppgift (POST /tasks/search)", () => {
     await expect(
       page.getByRole("button", { name: "Hämta ny uppgift" }),
     ).toBeVisible();
+  });
+
+  // PORT-NFR-01.2: a hanging BFF must not leave the search loading forever.
+  test("ger upp och visar meddelande när sökningen inte får svar", async ({
+    page,
+  }) => {
+    await setBffTimeout(page, 1000);
+    await mockBffApis(page, []);
+    await mockHangingBff(page, "**/tasks/search");
+    await gotoPortal(page);
+
+    await page.getByRole("button", { name: "Sök uppgift" }).click();
+    await page.getByLabel("Personnummer").fill("19900101-9999");
+
+    await expect(
+      page.getByText("Det tog för lång tid att få svar. Försök igen."),
+    ).toBeVisible({ timeout: 5000 });
+    await expect(page.getByText("Söker efter uppgifter...")).toBeHidden();
+
+    // Sök works again: a new click reaches the BFF and shows the result.
+    await page.unroute("**/tasks/search");
+    await mockSearchUppgifter(page, [sokUppgift]);
+    await page.getByRole("button", { name: "Sök", exact: true }).click();
+    await expect(page.getByText("Kommunicering av beslut")).toBeVisible();
   });
 
   test("visar valideringstext vid ogiltigt personnummer", async ({ page }) => {

@@ -9,6 +9,7 @@ import {
   FTableColumn,
 } from "@fkui/vue";
 import type { OperativUppgiftItem } from "../types";
+import { TIMEOUT_MESSAGE, TimeoutError } from "../utils/fetchWithTimeout";
 import { formatDate } from "../utils/formatDate";
 import { normalizePersonnummer } from "../utils/personnummer";
 import {
@@ -67,7 +68,10 @@ async function sok(personnummer: string, igen = false): Promise<void> {
       return;
     }
     console.error("Failed to search uppgifter:", err);
-    error.value = "Kunde inte söka efter uppgifter. Försök igen senare.";
+    error.value =
+      err instanceof TimeoutError
+        ? TIMEOUT_MESSAGE
+        : "Kunde inte söka efter uppgifter. Försök igen senare.";
     // Lets the automatic search retry the same personnummer after a failure.
     soktPersonnummer.value = null;
   }

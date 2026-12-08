@@ -3,6 +3,7 @@ import { router } from "../router/index.js";
 import { useHandlaggareStore } from "../stores/handlaggareStore.js";
 import { useProductStore } from "../stores/uppgiftListaStore.js";
 import type { OperativUppgiftItem } from "../types.js";
+import { fetchWithTimeout } from "./fetchWithTimeout.js";
 
 export async function getNextUppgift(): Promise<void> {
   const handlaggareStore = useHandlaggareStore();
@@ -16,23 +17,27 @@ export async function getNextUppgift(): Promise<void> {
 
   const token = handlaggareStore.bearerToken;
 
-  const response = await fetch(`${bffUrl}/tasks/getNext`, {
-    method: "POST",
-    headers: {
-      "Content-Type": "application/json",
-      ...(token ? { Authorization: `Bearer ${token}` } : {}),
+  // Throws TimeoutError when the BFF doesn't answer in time (PORT-NFR-01.2).
+  const data = await fetchWithTimeout(
+    `${bffUrl}/tasks/getNext`,
+    {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        ...(token ? { Authorization: `Bearer ${token}` } : {}),
+      },
+      body: JSON.stringify({
+        typId: handlaggarId.typId,
+        varde: handlaggarId.varde,
+      }),
     },
-    body: JSON.stringify({
-      typId: handlaggarId.typId,
-      varde: handlaggarId.varde,
-    }),
-  });
-
-  if (!response.ok) {
-    throw new Error(`HTTP error! status: ${response.status}`);
-  }
-
-  const data = await response.json();
+    async (response) => {
+      if (!response.ok) {
+        throw new Error(`HTTP error! status: ${response.status}`);
+      }
+      return response.json();
+    },
+  );
   const store = useProductStore();
   const uppgiftLista = store.uppgiftLista;
 

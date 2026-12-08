@@ -167,6 +167,13 @@ mikrofrontend (processvyn) tillsammans med uppgiftens, så att handläggaren ser
 
 - **PORT-NFR-01.1** Fel vid hämtning av handläggare eller uppgifter ska visas som ett begripligt
   meddelande utan att applikationen kraschar.
+- **PORT-NFR-01.2** Sökningen och "Hämta ny uppgift" ska avbryta anropet till BFF:en om inget svar
+  kommit inom en tidsgräns (standard 15 s, konfigurerbar med `RUNTIME_BFF_TIMEOUT_MS` /
+  `VITE_BFF_TIMEOUT_MS`). Då visas "Det tog för lång tid att få svar. Försök igen." och knappen
+  går att använda igen. Medan ett anrop från "Hämta ny uppgift" pågår är knappen inaktiverad och
+  visar en spinner (FKUI:s `FButton` gör det för asynkrona klickhanterare), och ett nytt klick
+  skickar inget nytt anrop, eftersom varje anrop tilldelar en uppgift. Ett för stort värde på tidsgränsen kapas till 120 s med en varning i konsolen. Efter en tidsgräns laddas den egna listan om, så att en uppgift som
+  BFF:en hann tilldela ändå syns.
 
 ### PORT-NFR-02 — Integrerbarhet
 
