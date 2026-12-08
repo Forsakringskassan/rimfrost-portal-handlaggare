@@ -24,6 +24,46 @@ test.describe("Hämta ny uppgift (POST /tasks/getNext)", () => {
     await expect(uppgiftINavigering(page, "RTF Manuell")).toBeVisible();
   });
 
+  // PORT-FR-02.7: the message sits above the menu buttons, where it is seen.
+  test("visar felmeddelandet ovanför knapparna när det inte finns någon uppgift", async ({
+    page,
+  }) => {
+    await mockBffApis(page, []);
+    await page.route("**/tasks/getNext", async (route) => {
+      await route.fulfill({ json: { uppgift: null } });
+    });
+    await gotoPortal(page);
+
+    await page.getByRole("button", { name: "Hämta ny uppgift" }).click();
+    const meddelande = page.getByText("Kunde inte hämta ny uppgift", {
+      exact: false,
+    });
+    await expect(meddelande).toBeVisible();
+
+    for (const namn of ["Hämta ny uppgift", "Sök uppgift", "Teamvy"]) {
+      const knapp = page.getByRole("button", { name: namn, exact: true });
+      const fore = await meddelande.evaluate(
+        (el, other) =>
+          Boolean(
+            other &&
+            el.compareDocumentPosition(other) &
+              Node.DOCUMENT_POSITION_FOLLOWING,
+          ),
+        await knapp.elementHandle(),
+      );
+      expect(fore, `meddelandet ska ligga före "${namn}"`).toBe(true);
+    }
+
+    // Visually above as well, not just earlier in the DOM.
+    const meddelandeBox = await meddelande.boundingBox();
+    const knappBox = await page
+      .getByRole("button", { name: "Hämta ny uppgift" })
+      .boundingBox();
+    expect(meddelandeBox!.y + meddelandeBox!.height).toBeLessThanOrEqual(
+      knappBox!.y,
+    );
+  });
+
   test("visar felmeddelande när backend svarar med fel", async ({ page }) => {
     await mockBffApis(page, []);
     await page.route("**/tasks/getNext", async (route) => {

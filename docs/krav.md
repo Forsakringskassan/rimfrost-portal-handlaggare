@@ -46,6 +46,8 @@ tillhandahåller applikationsskalet — inloggning, uppgiftslista och navigering
   genom en meddelanderuta med texten "En eller flera uppgifter har tagits bort av
   behörighetsskäl". Meddelandet ska förbli synligt tills handläggaren själv stänger det — det
   ska inte försvinna automatiskt.
+- **PORT-FR-02.7** Felmeddelanden i vänstermenyn (t.ex. när "Hämta ny uppgift" misslyckas) ska
+  visas ovanför knapparna "Hämta ny uppgift", "Sök uppgift" och "Teamvy", så att de inte missas.
 
 ### PORT-FR-03 — Dynamisk inladdning av mikrofrontends
 
