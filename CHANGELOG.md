@@ -2,6 +2,26 @@
 
 Changelog of rimfrost-portal-handlaggare.
 
+## 0.5.2 (2026-12-08)
+
+### Bug Fixes
+
+-  warn when the BFF timeout is capped and test the pending getNext button (FKPOC-1568) ([73fd3](https://github.com/Forsakringskassan/rimfrost-portal-handlaggare/commit/73fd3d71b77b64c) LisaWedin_Ductus)  
+-  address review comments (FKPOC-1565) ([7c667](https://github.com/Forsakringskassan/rimfrost-portal-handlaggare/commit/7c667dc8bfb3e48) LisaWedin_Ductus)  
+-  show the left menu error message above the buttons (FKPOC-1565) ([d8ba7](https://github.com/Forsakringskassan/rimfrost-portal-handlaggare/commit/d8ba77e1bd22881) LisaWedin_Ductus)  
+-  address review comments (FKPOC-1568) ([e7d99](https://github.com/Forsakringskassan/rimfrost-portal-handlaggare/commit/e7d99885a80ed6f) LisaWedin_Ductus)  
+-  give up on search and getNext after a time limit (FKPOC-1568) ([fa5f5](https://github.com/Forsakringskassan/rimfrost-portal-handlaggare/commit/fa5f5d6afe7448b) LisaWedin_Ductus)  
+
+### Other changes
+
+**Merge branch 'fix/FKPOC-1565-felmeddelande-ovanfor-knappar' into fix/FKPOC-1568-tidsgrans-sok-hamta**
+
+
+[4f35f](https://github.com/Forsakringskassan/rimfrost-portal-handlaggare/commit/4f35ff2bf5dc170) LisaWedin_Ductus *2026-12-07 13:30:47*
+
+
+## rimfrost-1_3 (2026-11-24)
+
 ## 0.5.1 (2026-11-24)
 
 ### Bug Fixes
@@ -11,8 +31,6 @@ Changelog of rimfrost-portal-handlaggare.
 
 ### Other changes
 
-
-## rimfrost-1_3 (2026-11-16)
 
 ## 0.5.0 (2026-11-16)
 
