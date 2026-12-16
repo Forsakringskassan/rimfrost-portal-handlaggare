@@ -76,6 +76,7 @@ async function handleUnassign(): Promise<void> {
       </h1>
       <FButton
         v-if="egenUppgift"
+        size="medium"
         variant="secondary"
         :disabled="isUnassigning"
         @click="handleUnassign"

@@ -183,6 +183,7 @@ async function laddaOmTilldeladeUppgifter() {
                 {{ handlaggareStore.selectedHandlaggare?.efternamn }}
               </span>
               <FButton
+                size="medium"
                 variant="tertiary"
                 tertiary-style="inverted"
                 @click="handleLogout"
@@ -192,6 +193,7 @@ async function laddaOmTilldeladeUppgifter() {
           </template>
           <FButton
             v-else
+            size="medium"
             variant="tertiary"
             tertiary-style="inverted"
             @click="handleLogin"
@@ -223,11 +225,18 @@ async function laddaOmTilldeladeUppgifter() {
             <p v-if="getNextUppgiftFel" class="error-message" role="alert">
               {{ getNextUppgiftFel }}
             </p>
-            <FButton @click="handleGetNextUppgift">Hämta ny uppgift</FButton>
-            <FButton variant="secondary" @click="goToSokUppgift"
+            <FButton
+              size="medium"
+              variant="primary"
+              @click="handleGetNextUppgift"
+              >Hämta ny uppgift</FButton
+            >
+            <FButton size="medium" variant="secondary" @click="goToSokUppgift"
               >Sök uppgift</FButton
             >
-            <FButton variant="secondary" @click="goToTeamvy">Teamvy</FButton>
+            <FButton size="medium" variant="secondary" @click="goToTeamvy"
+              >Teamvy</FButton
+            >
           </div>
         </div>
       </template>
