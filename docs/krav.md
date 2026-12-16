@@ -182,7 +182,7 @@ mikrofrontend (processvyn) tillsammans med uppgiftens, så att handläggaren ser
 - **PORT-NFR-02.2** Portalen ska dela `vue`, `@fkui/vue`, `@fkui/logic` och `pinia` som singletons
   i Module Federation. FKUI-paketen ska vara pinnade till exakt den version som mikrofrontends
   testas mot (6.65.0), så att mikrofrontends i portalen körs mot samma FKUI-version och
-  `ValidationService` har ett gemensamt register (FKUI-FR-01, FKUI-FR-02).
+  `ValidationService` har ett gemensamt register (FKPOC-1640).
 
 ### PORT-NFR-03 — Sökning
 
