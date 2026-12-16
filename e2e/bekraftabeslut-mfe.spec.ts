@@ -86,25 +86,19 @@ test.describe("bekraftabeslut MFE", () => {
     ).toBeDisabled();
   });
 
-  // KNOWN BUG (found via this test, not fixed here — flagged for the team):
-  // BekraftaBeslutKomponent.vue's error <p> lives inside
-  // `v-if="!isInfoLoading && store.data"`. fetchBeslutsdata only ever sets
-  // store.error when the fetch *fails*, i.e. exactly when store.data stays
-  // null — so the error message can never actually render; the page just
-  // goes blank instead of showing "Tjänsten är inte tillgänglig...". This
-  // test documents the current (broken) behavior rather than the intended one.
-  test("går blank vid backend-fel istället för att visa felmeddelande (känd bugg)", async ({
-    page,
-  }) => {
+  // bekraftabeslut-fe shows the error when the data fetch fails (fixed in
+  // FKPOC-1496). The test used to assert the old blank page, which only passed
+  // when the check ran before the 503 response arrived.
+  test("visar felmeddelande vid backend-fel", async ({ page }) => {
     await mockBffApis(page, [mockBekraftabeslutUppgift]);
     await mockBekraftabeslutEndpoints(page, { status: 503 });
     await gotoPortal(page);
 
     await uppgiftINavigering(page, listLabel).click();
     await expect(page).toHaveURL(/\/items\/uppg-bekrafta-001/);
-    await expect(page.locator(".beslut-information")).toHaveCount(0);
     await expect(
       page.getByText("Tjänsten är inte tillgänglig", { exact: false }),
-    ).toHaveCount(0);
+    ).toBeVisible();
+    await expect(page.locator(".beslut-information")).toHaveCount(0);
   });
 });
