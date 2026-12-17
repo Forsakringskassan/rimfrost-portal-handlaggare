@@ -11,8 +11,9 @@ export default defineConfig(() => ({
       name: "app",
       remotes: {},
       shared: {
-        vue: { singleton: true, requiredVersion: "^3.5.22" },
-        "@fkui/vue": { singleton: true, requiredVersion: "^6.24.1" },
+        vue: { singleton: true, requiredVersion: "^3.5.40" },
+        "@fkui/vue": { singleton: true, requiredVersion: "^6.65.0" },
+        "@fkui/logic": { singleton: true, requiredVersion: "^6.65.0" },
         pinia: { singleton: true, requiredVersion: "^3.0.4" },
       },
       exposes: {

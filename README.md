@@ -294,9 +294,11 @@ federation({
   manifest: true,
   publicPath: "auto",
   shared: {
-    vue: { singleton: true, requiredVersion: "^3.x.x" },
-    "@fkui/vue": { singleton: true, requiredVersion: "^6.x.x" },
+    vue: { singleton: true, requiredVersion: "^3.5.40" },
+    "@fkui/vue": { singleton: true, requiredVersion: "^6.65.0" },
     pinia: { singleton: true, requiredVersion: "^3.x.x" },
+    // Only if the remote uses @fkui/logic directly (e.g. ValidationService):
+    "@fkui/logic": { singleton: true, requiredVersion: "^6.65.0" },
   },
 });
 ```
@@ -308,7 +310,8 @@ federation({
 Both host and remotes share these libraries to avoid duplication:
 
 - **Vue** - Core framework
-- **@fkui/vue** - Design system components
+- **@fkui/vue** - Design system components (the host runs FKUI 6.65.0, so every remote renders with that version inside the portal)
+- **@fkui/logic** - Shared so that `ValidationService` has one registry for host and remotes
 - **Pinia** - Global state management
 
 ### Local Development with Multiple Repos

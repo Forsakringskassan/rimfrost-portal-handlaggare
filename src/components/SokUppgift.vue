@@ -176,7 +176,7 @@ onBeforeUnmount(() => {
               :aria-invalid="valideringsfel ? 'true' : undefined"
             />
           </div>
-          <FButton type="submit">Sök</FButton>
+          <FButton type="submit" size="medium" variant="primary">Sök</FButton>
         </div>
       </div>
     </form>
