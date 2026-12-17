@@ -2,6 +2,19 @@
 
 Changelog of rimfrost-portal-handlaggare.
 
+## 0.6.0 (2026-12-17)
+
+### Features
+
+-  upgrade FKUI to 6.65.0 and share @fkui/logic (FKPOC-1641) ([3f6c1](https://github.com/Forsakringskassan/rimfrost-portal-handlaggare/commit/3f6c1a72e671452) LisaWedin_Ductus)  
+
+### Bug Fixes
+
+-  address review comments (FKPOC-1641) ([d2880](https://github.com/Forsakringskassan/rimfrost-portal-handlaggare/commit/d288058b134027d) LisaWedin_Ductus)  
+
+### Other changes
+
+
 ## 0.5.2 (2026-12-08)
 
 ### Bug Fixes
