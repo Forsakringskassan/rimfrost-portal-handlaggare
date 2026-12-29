@@ -1,0 +1,11 @@
+{
+  "$schema": "https://docs.renovatebot.com/renovate-schema.json",
+  "extends": ["local>Forsakringskassan/renovate-config"],
+  "packageRules": [
+    {
+      "description": "Portalen och alla remotes måste ha samma module federation-runtime, annars bryts delningen av @fkui/vue och @fkui/logic (FKPOC-1499, FKPOC-1501). Uppgraderas bara tillsammans med alla remotes.",
+      "matchPackageNames": ["@module-federation/vite"],
+      "enabled": false
+    }
+  ]
+}
